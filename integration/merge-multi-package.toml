@@ -8,13 +8,29 @@ source = { local = true }
 cmd = [
   "duvet report --config-path=package-a/.duvet/config.toml --json-v2=package-a/duvet_report_v2.json",
   "duvet report --config-path=package-b/.duvet/config.toml --json-v2=package-b/duvet_report_v2.json",
-  "duvet merge --input=package-a/duvet_report_v2.json --input=package-b/duvet_report_v2.json --output=merged.json",
+  "duvet merge --input=package-a/duvet_report_v2.json --input=package-b/duvet_report_v2.json --json-v2=merged-json-only.json",
+  "duvet merge --input=package-a/duvet_report_v2.json --input=package-b/duvet_report_v2.json --html=merged-html-only.html --issue-link=https://selected.example/issues",
+  "duvet merge --input=package-a/duvet_report_v2.json --input=package-b/duvet_report_v2.json --json-v2=merged.json --html=merged.html",
+  "duvet convert --input=merged-json-only.json --output=merged-html-only-v1.json --issue-link=https://selected.example/issues",
+  "duvet convert --input=merged.json --output=merged-v1.json",
 ]
 extra_json_snapshots = [
   "package-a/duvet_report_v2.json",
   "package-b/duvet_report_v2.json",
   "merged.json",
 ]
+
+[[embedded_json_matches]]
+html = "merged-html-only.html"
+json = "merged-html-only-v1.json"
+
+[[embedded_json_matches]]
+html = "merged.html"
+json = "merged-v1.json"
+
+[[output_occurrences]]
+text = "warning: input contains 2 issue links; v1 supports only one, so none was selected (use --issue-link to choose one)"
+count = 2
 
 [[file]]
 path = "my-spec.md"
@@ -48,6 +64,9 @@ pattern = "package-a/.duvet/requirements/**/*.toml"
 
 [[specification]]
 source = "my-spec.md"
+
+[report.html]
+issue-link = "https://package-a.example/issues"
 """
 
 [[file]]
@@ -74,6 +93,9 @@ pattern = "package-b/.duvet/requirements/**/*.toml"
 
 [[specification]]
 source = "my-spec.md"
+
+[report.html]
+issue-link = "https://package-b.example/issues"
 """
 
 [[file]]
