@@ -15,7 +15,7 @@ use std::{collections::BTreeMap, sync::Arc};
 
 pub(crate) mod canonical;
 mod ci;
-mod html;
+pub(crate) mod html;
 mod json;
 pub(crate) mod json_v1;
 pub(crate) mod json_v2;
