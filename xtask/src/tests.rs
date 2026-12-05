@@ -147,6 +147,14 @@ struct IntegrationTest {
     /// merge` test that writes per-package and merged reports).
     #[serde(default)]
     extra_json_snapshots: Vec<String>,
+    /// HTML reports whose embedded v1 JSON payload must equal a standalone
+    /// v1 JSON file.
+    #[serde(default)]
+    embedded_json_matches: Vec<EmbeddedJsonMatch>,
+    /// Text whose exact occurrence count is significant in successful command
+    /// output, such as warnings that must be emitted once.
+    #[serde(default)]
+    output_occurrences: Vec<OutputOccurrence>,
 }
 
 #[derive(Debug, Deserialize)]
@@ -154,6 +162,20 @@ struct IntegrationTest {
 struct IntegrationFile {
     path: String,
     contents: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct EmbeddedJsonMatch {
+    html: String,
+    json: String,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct OutputOccurrence {
+    text: String,
+    count: usize,
 }
 
 #[derive(Debug, Deserialize)]
@@ -318,6 +340,15 @@ impl IntegrationTest {
             return Ok(());
         }
 
+        for expected in &self.output_occurrences {
+            assert_eq!(
+                stdout.matches(&expected.text).count(),
+                expected.count,
+                "unexpected occurrence count for {:?} in integration test {name}",
+                expected.text
+            );
+        }
+
         if matches!(self.report_output, None | Some(true)) {
             let converted_report = target_dir.join("duvet_report_converted.json");
             {
@@ -358,6 +389,29 @@ impl IntegrationTest {
             });
         }
 
+        for comparison in &self.embedded_json_matches {
+            let html = sh.read_file(target_dir.join(&comparison.html))?;
+            let embedded = embedded_report_json(&html)?;
+            let expected = sh.read_file(target_dir.join(&comparison.json))?;
+            let expected: serde_json::Value = serde_json::from_str(&expected)?;
+            assert_eq!(
+                embedded, expected,
+                "embedded report in '{}' did not match '{}'",
+                comparison.html, comparison.json
+            );
+        }
+
         Ok(())
     }
+}
+
+fn embedded_report_json(html: &str) -> Result<serde_json::Value> {
+    const START: &str = r#"<script type="application/json" id=result>"#;
+    const END: &str = "</script>";
+
+    let payload = html
+        .split_once(START)
+        .and_then(|(_, rest)| rest.split_once(END).map(|(payload, _)| payload))
+        .ok_or_else(|| anyhow::anyhow!("HTML report did not contain an embedded JSON payload"))?;
+    Ok(serde_json::from_str(payload)?)
 }
