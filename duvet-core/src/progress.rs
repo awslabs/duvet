@@ -11,7 +11,7 @@ static INTERNAL_CI: Lazy<bool> = Lazy::new(|| std::env::var("DUVET_INTERNAL_CI")
 #[macro_export]
 macro_rules! progress {
     ($progress:ident, $fmt:literal $($tt:tt)*) => {
-        $progress.finish(format_args!($fmt $($tt)*));
+        $progress.finish(format_args!($fmt $($tt)*))
     };
     ($fmt:literal $($tt:tt)*) => {
         $crate::progress::Progress::new(format_args!($fmt $($tt)*))
