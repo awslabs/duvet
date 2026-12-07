@@ -11,7 +11,7 @@ cmd = [
   "duvet report --config-path=package-a/.duvet/config.toml --json-v2=package-a/duvet_report_v2.json",
   "duvet report --config-path=package-b/.duvet/config.toml --json-v2=package-b/duvet_report_v2.json",
   "duvet report --config-path=package-c/.duvet/config.toml --json-v2=package-c/duvet_report_v2.json",
-  "duvet merge --input=package-a/duvet_report_v2.json --input=package-b/duvet_report_v2.json --input=package-c/duvet_report_v2.json --output=merged.json",
+  "duvet merge --input=package-a/duvet_report_v2.json --input=package-b/duvet_report_v2.json --input=package-c/duvet_report_v2.json --json-v2=merged.json",
 ]
 extra_json_snapshots = [
   "package-a/duvet_report_v2.json",

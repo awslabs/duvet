@@ -38,7 +38,7 @@ pub enum Arguments {
     /// Converts a v2 JSON report to the legacy v1 JSON format
     #[command(hide = true)]
     Convert(convert::Convert),
-    /// Merges multiple v2 JSON reports into one
+    /// Merges v2 JSON reports and emits the requested outputs
     Merge(merge::Merge),
 }
 
